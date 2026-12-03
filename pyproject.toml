@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ligmint"
+version = "0.1.0"
+description = "Fast 3D ligand preparation for docking (a Gypsum-DL alternative)"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE", "ligmint/data/MOLGPKA_LICENSE.md", "ligmint/third_party/UNIPKA_LICENSE"]
+requires-python = ">=3.10"
+readme = "README.md"
+classifiers = [
+    "Intended Audience :: Science/Research",
+    "Topic :: Scientific/Engineering :: Chemistry",
+]
+dependencies = ["rdkit>=2024.3", "dimorphite_dl==2.1.0", "numpy"]
+
+[project.optional-dependencies]
+# For optional NVIDIA GPU acceleration, install nvMolKit from conda-forge: mamba install -c conda-forge nvmolkit
+unipka = ["unipkainfer>=0.2,<0.3", "pandas>=2.1"]  # optional Uni-pKa backend; needs a checkpoint (see README)
+test = ["pytest"]
+
+[project.scripts]
+ligmint = "ligmint.cli:main"
+ligmint-protomers = "ligmint.protomers_cli:main"
+
+[tool.setuptools]
+packages = ["ligmint", "ligmint.third_party"]
+
+[tool.setuptools.package-data]
+ligmint = ["data/*.npz", "data/*.tsv", "data/*.md"]
+"ligmint.third_party" = ["*LICENSE*"]

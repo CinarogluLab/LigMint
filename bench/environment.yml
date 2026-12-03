@@ -1,0 +1,40 @@
+# One environment for LigMint and every comparator it is benchmarked against, so
+# all tools share one RDKit and speed.py times them under the same interpreter.
+# Versions are pinned for reproducibility; bench/provenance.py PINNED mirrors
+# the comparator pins and flags any run that does not match. Changing a pin
+# means rerunning every benchmark.
+#
+#   mamba env create -f bench/environment.yml
+#   conda list -n ligmint-bench --explicit --md5 > bench/environment.lock   # exact build record
+#
+# Two pinned tools cannot share RDKit 2026.03's dependencies, so they get their
+# own environments and are found through environment variables:
+#   Open Babel 3.1.1 (libxml2 conflict; a solver will silently swap in 3.2.x)
+#     mamba create -n obabel311 -c conda-forge openbabel=3.1.1    -> OBABEL
+#   smina 2020.12.10 (older Boost)                                 -> SMINA
+# provenance.py reads each one's conda package version, so a wrong one is flagged.
+# dockval.py records its version in WORKDIR/environment.json. Meeko and Vina-ACO
+# (bench/aco_dock.py) and the pKa backends (bench/pka_backends.py) also need
+# their own environments; see those scripts.
+name: ligmint-bench
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - rdkit=2026.03.6
+  - nvmolkit=0.7.0  # ligmint's GPU path (speed.py ligmint-gpu); requires this RDKit
+  - numpy=2
+  - posebusters=0.6.5
+  - psutil
+  - pandas
+  - joblib          # molscrub imports it but its setup.py does not declare it
+  - scikit-learn    # unpickles molscrub's --pka_model etr1
+  - pytest
+  - pip
+  - pip:
+      - dimorphite_dl==2.1.0
+      - gypsum_dl==2.0.0           # released 2026-10-03; 2.0.0 adds --random_seed
+      # molscrub has no releases: pinned by commit (v0.3.1 merge, 2026-10-22).
+      # GPL-3.0, so it is only ever run as a subprocess, never imported by ligmint.
+      - git+https://github.com/forlilab/molscrub@0f8de09c7532d5b187c9376684196ab2c7755320
+      - -e ..

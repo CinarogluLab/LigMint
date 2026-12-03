@@ -1,0 +1,62 @@
+LigMint
+Copyright 2026 LigMint contributors
+
+LigMint is licensed under the Apache License, Version 2.0 (see LICENSE). It
+includes code and data from the third parties below, each under its own
+license. Files that carry third-party content also say so in their header.
+
+
+1. Gypsum-DL (Apache-2.0)
+   https://github.com/durrantlab/gypsum_dl
+   Copyright Jacob D. Durrant and contributors.
+   Paper: Ropp et al., J. Cheminform. 2019, 11:34, doi:10.1186/s13321-019-0358-3.
+
+   ligmint is a reimplementation of Gypsum-DL's approach to ligand preparation
+   for docking: desalt, enumerate protonation states, tautomers and
+   stereoisomers, then build and minimize 3D models, keeping alternative ring
+   conformations. It is written from scratch rather than forked; the
+   protonation model, variant selection, scheduler and 3D protocol differ, and
+   are described in README.md. Two parts are taken from Gypsum-DL directly:
+
+   - Copied: the Durrant-lab prohibited-substructure SMARTS and the metal
+     element list in ligmint/chem.py (DURRANT_SMARTS, METALS), from
+     gypsum_dl/steps/smiles/DurrantLabFilter.py.
+   - Adapted: the tautomer filters in ligmint/chem.py (tautomers()) that reject
+     tautomers changing the number of non-aromatic rings or stereocenters,
+     following the checks in gypsum_dl/steps/smiles/MakeTautomers.py.
+
+2. Uni-pKa (Apache-2.0)
+   https://github.com/dptech-corp/Uni-pKa
+   Paper: Luo et al., JACS Au 2024, 4, 3836, doi:10.1021/jacsau.4c00271.
+
+   ligmint/third_party/unipka_enumerator.py is the template-matching half of
+   enumerator/main.py at commit 7cfbf6532d7e14f427abaed5859bd1001b4b6377,
+   with the dataset and CLI functions removed. ligmint/data/unipka_smarts_pattern.tsv
+   is its enumerator/smarts_pattern.tsv. License text in
+   ligmint/third_party/UNIPKA_LICENSE. No Uni-pKa model weights are included.
+
+3. MolGpKa (MIT)
+   https://github.com/Xundrug/MolGpKa
+   Paper: Pan et al., J. Chem. Inf. Model. 2021, 61, 3159, doi:10.1021/acs.jcim.1c00075.
+
+   ligmint/pka.py is a NumPy reimplementation of its graph-convolutional pKa
+   model. ligmint/data/molgpka_{acid,base}.npz are its
+   models/weight_{acid,base}.pth converted to NumPy archives by
+   bench/convert_molgpka.py, and ligmint/data/molgpka_smarts.tsv is its
+   src/utils/smarts_pattern.tsv. License text, as shipped in the MolGpKa
+   repository, in ligmint/data/MOLGPKA_LICENSE.md.
+
+4. Dimorphite-DL (Apache-2.0)
+   https://github.com/durrantlab/dimorphite_dl
+   Paper: Ropp et al., J. Cheminform. 2019, 11:14, doi:10.1186/s13321-019-0336-9.
+
+   A runtime dependency, not vendored. ligmint uses it to protonate molecules
+   outside MolGpKa's domain.
+
+
+Benchmark data in bench/:
+  cod_ref.sdf      structures from the Crystallography Open Database (CC0)
+  corpus5000.smi   SMILES from NCI Open and ChEMBL (ChEMBL data: CC BY-SA 3.0)
+  variants500.sdf  derived from corpus5000.smi by ligmint (CC BY-SA 3.0 where derived from ChEMBL)
+The Astex Diverse Set used by bench/dockval.py is not included; fetch it with
+bench/fetch_astex.py.

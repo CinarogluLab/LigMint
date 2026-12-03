@@ -1,0 +1,22 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.venv/
+
+# benchmark inputs and scratch, fetched or generated
+bench/.external/
+bench/astex_diverse_set/
+bench/pka_results/
+bench/results/
+*.sdf.gz
+
+# model weights and checkpoints that are not redistributable
+uni-pka-ckpt_v2.zip
+*.ckpt
+checkpoint_best.pt
+
+# local reference files
+*.pdf

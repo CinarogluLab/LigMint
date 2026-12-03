@@ -1,0 +1,69 @@
+name: tests
+
+permissions:
+  contents: read
+
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "0 4 * * 1"   # weekly, for the optional-backend job
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install from a clean clone
+        run: pip install ".[test]"
+      - name: Unit and end-to-end tests
+        run: pytest -q          # the GPU and Uni-pKa tests skip without nvMolKit / a checkpoint
+      - name: CLI smoke test
+        run: |
+          ligmint --version
+          printf 'CC(=O)Oc1ccccc1C(=O)O aspirin\nCN1CCC[C@H]1c1cccnc1 nicotine\n' > in.smi
+          ligmint in.smi -o out.sdf --gpu off
+          python - <<'PY'
+          from rdkit import Chem
+          mols = list(Chem.SDMolSupplier("out.sdf", removeHs=False))
+          assert mols and all(m is not None for m in mols), "unreadable SDF record"
+          assert {m.GetProp("_Name") for m in mols} == {"aspirin", "nicotine"}
+          for m in mols:
+              assert m.GetConformer().Is3D()
+              for tag in ("SMILES", "lineage", "energy", "force_field", "seed"):
+                  assert m.HasProp(tag), f"missing {tag}"
+          print(f"{len(mols)} models")
+          PY
+      - name: Verify wheel contents
+        run: |
+          python -m pip wheel --no-deps -w dist .
+          python - <<'PY'
+          import glob, zipfile
+          whl = glob.glob("dist/*.whl")[0]
+          with zipfile.ZipFile(whl) as z:
+              names = z.namelist()
+          for req in ("molgpka_acid.npz", "molgpka_base.npz", "molgpka_smarts.tsv", "unipka_smarts_pattern.tsv", "LICENSE", "NOTICE"):
+              assert any(n.endswith(req) for n in names), f"Missing {req} in {whl}"
+          print(f"Verified {whl} ({len(names)} files)")
+          PY
+
+  # The Uni-pKa backend patches unipkainfer internals, so check weekly that the
+  # pieces it patches still exist. The end-to-end test needs a checkpoint, which
+  # is not redistributable, so it stays skipped here.
+  optional-backend:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install ".[test,unipka]"
+      - run: pytest -q tests/test_unipka.py
