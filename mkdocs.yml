@@ -1,0 +1,77 @@
+site_name: LigMint
+site_description: Fast, deterministic 3D ligand preparation for molecular docking
+site_author: Çınaroğlu Lab
+site_url: https://cinaroglulab.github.io/LigMint/
+repo_name: CinarogluLab/LigMint
+repo_url: https://github.com/CinarogluLab/LigMint
+edit_uri: edit/main/docs/
+
+theme:
+  name: material
+  logo: assets/logo.svg
+  favicon: assets/logo.svg
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - content.action.edit
+
+extra_css:
+  - stylesheets/extra.css
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - def_list
+  - footnotes
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.snippets
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+
+extra:
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/CinarogluLab/LigMint
+      name: LigMint on GitHub
+    - icon: fontawesome/solid/flask
+      link: https://cinaroglulab.github.io/software/
+      name: Çınaroğlu Lab Software
+
+copyright: Copyright &copy; Çınaroğlu Lab — Ege University
+
+nav:
+  - Home: index.md
+  - Installation: installation.md
+  - Usage: usage.md
+  - Methodology: methodology.md
+  - Benchmarks: benchmarks.md
+  - License & Credits: license.md
+  - Lab Software ↗: https://cinaroglulab.github.io/software/

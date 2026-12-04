@@ -1,0 +1,22 @@
+/* Çınaroğlu Lab shared MkDocs Material accent palette (Deep Ink + Molecular Teal) */
+:root,
+[data-md-color-scheme="default"] {
+  --md-primary-fg-color: #0B1220;
+  --md-primary-fg-color--light: #007A70;
+  --md-primary-fg-color--dark: #070C16;
+  --md-accent-fg-color: #007A70;
+}
+
+[data-md-color-scheme="slate"] {
+  --md-primary-fg-color: #0B1220;
+  --md-primary-fg-color--light: #2DD4BF;
+  --md-primary-fg-color--dark: #070C16;
+  --md-accent-fg-color: #2DD4BF;
+}
+
+.md-header__button.md-logo img,
+.md-header__button.md-logo svg {
+  height: 1.7rem;
+  width: 1.7rem;
+  border-radius: 4px;
+}

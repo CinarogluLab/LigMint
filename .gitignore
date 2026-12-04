@@ -20,3 +20,6 @@ checkpoint_best.pt
 
 # local reference files
 *.pdf
+
+# MkDocs build output
+site/
